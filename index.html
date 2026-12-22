@@ -153,7 +153,6 @@ for(let i=0;i<12;i++){const p=document.createElement("span");p.className="petal"
 </body>
 </html>
 -->
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -197,7 +196,12 @@ h2{font:400 1.7rem "Aref Ruqaa",serif;margin-bottom:12px}
 .btn{display:inline-block;margin-top:14px;padding:8px 28px;border-radius:40px;background:var(--red);color:#fff;text-decoration:none}
 .photo{width:min(280px,80%);margin:20px auto}
 .photo img{display:block;width:100%;border-radius:140px 140px 20px 20px;border:5px solid #fff;box-shadow:0 10px 24px #4a2c1d33}
-.cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg)}
+.cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity 1.2s ease,transform 1.3s cubic-bezier(.6,0,.3,1),filter 1.2s ease}
+.cover svg,.cover button{transition:transform 1.2s cubic-bezier(.6,0,.3,1),opacity .6s ease}
+.cover.opening{opacity:0;transform:scale(1.35);filter:blur(8px);pointer-events:none}
+.cover.opening svg{transform:scale(1.5) rotate(10deg)}
+.cover.opening button{transform:scale(.6);opacity:0}
+@media (prefers-reduced-motion:reduce){.cover,.cover *{transition:none!important}}
 .cover button{font:700 1.2rem Amiri,serif;border:0;border-radius:40px;padding:10px 36px;background:var(--red);color:#fff;cursor:pointer}
 .cover[hidden],.mute[hidden],.pop[hidden]{display:none}
 .mute{position:fixed;bottom:16px;left:16px;z-index:9;width:46px;height:46px;border-radius:50%;border:1px solid var(--red);background:#fff;font-size:1.2rem;cursor:pointer}
@@ -317,7 +321,7 @@ h2{font:400 1.7rem "Aref Ruqaa",serif;margin-bottom:12px}
 
 <script>
 const $ = i => document.getElementById(i);
-const song = $("song"), mute = $("mute"), pop = $("pop");
+const song = $("song"), mute = $("mute"), pop = $("pop"), cover = $("cover"), openBtn = $("open");
 let choice = "", lastTrigger = null;
 
 function icon() {
@@ -327,11 +331,15 @@ function icon() {
 song.onplay = song.onpause = icon;
 song.onerror = () => { mute.hidden = true; };
 
-$("open").onclick = () => {
-  $("cover").hidden = true;
-  document.documentElement.classList.remove("wait");
+openBtn.onclick = () => {
+  if (cover.classList.contains("opening")) return;
+  openBtn.disabled = true;
   if (!song.error) mute.hidden = false;
   song.play().catch(icon);
+  const slow = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+  cover.classList.add("opening");
+  setTimeout(() => document.documentElement.classList.remove("wait"), slow ? 500 : 0);
+  setTimeout(() => { cover.hidden = true; }, slow ? 1500 : 0);
 };
 
 mute.onclick = () => song.paused ? song.play().catch(icon) : song.pause();
